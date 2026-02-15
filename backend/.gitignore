@@ -1,0 +1,12 @@
+# Maven local repository (project-specific)
+.m2/
+
+# IDE
+.idea/
+*.iml
+
+# Build output
+target/
+
+# Logs
+*.log

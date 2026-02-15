@@ -1,0 +1,51 @@
+databaseChangeLog:
+  - changeSet:
+      id: 003-create-data-requests-table
+      author: developer
+      changes:
+        - createTable:
+            tableName: data_requests
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: signal_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: legal_purpose_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: varchar(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: created_at
+                  type: timestamp
+                  constraints:
+                    nullable: false
+              - column:
+                  name: updated_at
+                  type: timestamp
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseTableName: data_requests
+            baseColumnNames: signal_id
+            constraintName: fk_data_requests_signal
+            referencedTableName: signals
+            referencedColumnNames: id
+        - addForeignKeyConstraint:
+            baseTableName: data_requests
+            baseColumnNames: legal_purpose_id
+            constraintName: fk_data_requests_legal_purpose
+            referencedTableName: legal_purposes
+            referencedColumnNames: id

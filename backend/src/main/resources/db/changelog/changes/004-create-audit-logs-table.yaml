@@ -1,0 +1,44 @@
+databaseChangeLog:
+  - changeSet:
+      id: 004-create-audit-logs-table
+      author: developer
+      changes:
+        - createTable:
+            tableName: audit_logs
+            columns:
+              - column:
+                  name: id
+                  type: uuid
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: data_request_id
+                  type: uuid
+                  constraints:
+                    nullable: false
+              - column:
+                  name: action
+                  type: varchar(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: old_status
+                  type: varchar(20)
+              - column:
+                  name: new_status
+                  type: varchar(20)
+              - column:
+                  name: reason
+                  type: varchar(500)
+              - column:
+                  name: timestamp
+                  type: timestamp
+                  constraints:
+                    nullable: false
+        - addForeignKeyConstraint:
+            baseTableName: audit_logs
+            baseColumnNames: data_request_id
+            constraintName: fk_audit_logs_data_request
+            referencedTableName: data_requests
+            referencedColumnNames: id

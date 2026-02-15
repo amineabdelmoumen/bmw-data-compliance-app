@@ -1,0 +1,231 @@
+databaseChangeLog:
+  - changeSet:
+      id: 005-insert-seed-data
+      author: developer
+      context: "!test"
+      changes:
+        # Insert Signals (vehicle telemetry data)
+        - insert:
+            tableName: signals
+            columns:
+              - column:
+                  name: id
+                  valueComputed: "RANDOM_UUID()"
+              - column:
+                  name: name
+                  value: "Vehicle Speed"
+              - column:
+                  name: category
+                  value: "Telemetry"
+              - column:
+                  name: description
+                  value: "Current vehicle speed in km/h measured by onboard sensors"
+        - insert:
+            tableName: signals
+            columns:
+              - column:
+                  name: id
+                  valueComputed: "RANDOM_UUID()"
+              - column:
+                  name: name
+                  value: "Engine Temperature"
+              - column:
+                  name: category
+                  value: "Diagnostics"
+              - column:
+                  name: description
+                  value: "Engine coolant temperature in Celsius"
+        - insert:
+            tableName: signals
+            columns:
+              - column:
+                  name: id
+                  valueComputed: "RANDOM_UUID()"
+              - column:
+                  name: name
+                  value: "GPS Location"
+              - column:
+                  name: category
+                  value: "Location"
+              - column:
+                  name: description
+                  value: "Current GPS coordinates of the vehicle"
+        - insert:
+            tableName: signals
+            columns:
+              - column:
+                  name: id
+                  valueComputed: "RANDOM_UUID()"
+              - column:
+                  name: name
+                  value: "Fuel Level"
+              - column:
+                  name: category
+                  value: "Telemetry"
+              - column:
+                  name: description
+                  value: "Current fuel tank level as percentage"
+        - insert:
+            tableName: signals
+            columns:
+              - column:
+                  name: id
+                  valueComputed: "RANDOM_UUID()"
+              - column:
+                  name: name
+                  value: "Battery Voltage"
+              - column:
+                  name: category
+                  value: "Diagnostics"
+              - column:
+                  name: description
+                  value: "Main battery voltage in Volts"
+        - insert:
+            tableName: signals
+            columns:
+              - column:
+                  name: id
+                  valueComputed: "RANDOM_UUID()"
+              - column:
+                  name: name
+                  value: "Odometer Reading"
+              - column:
+                  name: category
+                  value: "Metadata"
+              - column:
+                  name: description
+                  value: "Total distance traveled by the vehicle in kilometers"
+
+        # Insert Legal Purposes
+        - insert:
+            tableName: legal_purposes
+            columns:
+              - column:
+                  name: id
+                  valueComputed: "RANDOM_UUID()"
+              - column:
+                  name: title
+                  value: "Vehicle Safety Analysis"
+              - column:
+                  name: description
+                  value: "Processing data for the purpose of improving vehicle safety systems and preventing accidents"
+              - column:
+                  name: regulation
+                  value: "EU Data Act"
+        - insert:
+            tableName: legal_purposes
+            columns:
+              - column:
+                  name: id
+                  valueComputed: "RANDOM_UUID()"
+              - column:
+                  name: title
+                  value: "Predictive Maintenance"
+              - column:
+                  name: description
+                  value: "Using telemetry data to predict and prevent vehicle component failures"
+              - column:
+                  name: regulation
+                  value: "EU Data Act"
+        - insert:
+            tableName: legal_purposes
+            columns:
+              - column:
+                  name: id
+                  valueComputed: "RANDOM_UUID()"
+              - column:
+                  name: title
+                  value: "Regulatory Compliance Reporting"
+              - column:
+                  name: description
+                  value: "Data processing required for compliance with transportation and emissions regulations"
+              - column:
+                  name: regulation
+                  value: "GDPR"
+        - insert:
+            tableName: legal_purposes
+            columns:
+              - column:
+                  name: id
+                  valueComputed: "RANDOM_UUID()"
+              - column:
+                  name: title
+                  value: "Fleet Management Optimization"
+              - column:
+                  name: description
+                  value: "Processing for efficient fleet operations and route optimization"
+              - column:
+                  name: regulation
+                  value: "EU Data Act"
+        - insert:
+            tableName: legal_purposes
+            columns:
+              - column:
+                  name: id
+                  valueComputed: "RANDOM_UUID()"
+              - column:
+                  name: title
+                  value: "Insurance Risk Assessment"
+              - column:
+                  name: description
+                  value: "Data analysis for accurate insurance premium calculation based on driving behavior"
+              - column:
+                  name: regulation
+                  value: "GDPR"
+
+  - changeSet:
+      id: 005-insert-data-requests
+      author: developer
+      context: "!test"
+      changes:
+        # Insert Data Requests using SQL for referencing existing data
+        - sql:
+            sql: >
+              INSERT INTO data_requests (id, signal_id, legal_purpose_id, status, created_at, updated_at)
+              SELECT RANDOM_UUID(), s.id, lp.id, 'PENDING', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+              FROM signals s, legal_purposes lp
+              WHERE s.name = 'Vehicle Speed' AND lp.title = 'Vehicle Safety Analysis';
+        - sql:
+            sql: >
+              INSERT INTO data_requests (id, signal_id, legal_purpose_id, status, created_at, updated_at)
+              SELECT RANDOM_UUID(), s.id, lp.id, 'APPROVED', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+              FROM signals s, legal_purposes lp
+              WHERE s.name = 'Engine Temperature' AND lp.title = 'Predictive Maintenance';
+        - sql:
+            sql: >
+              INSERT INTO data_requests (id, signal_id, legal_purpose_id, status, created_at, updated_at)
+              SELECT RANDOM_UUID(), s.id, lp.id, 'PENDING', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+              FROM signals s, legal_purposes lp
+              WHERE s.name = 'GPS Location' AND lp.title = 'Fleet Management Optimization';
+        - sql:
+            sql: >
+              INSERT INTO data_requests (id, signal_id, legal_purpose_id, status, created_at, updated_at)
+              SELECT RANDOM_UUID(), s.id, lp.id, 'REJECTED', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP
+              FROM signals s, legal_purposes lp
+              WHERE s.name = 'Fuel Level' AND lp.title = 'Insurance Risk Assessment';
+
+  - changeSet:
+      id: 005-insert-audit-logs
+      author: developer
+      context: "!test"
+      changes:
+        # Insert Audit Logs for existing data requests
+        - sql:
+            sql: >
+              INSERT INTO audit_logs (id, data_request_id, action, old_status, new_status, reason, timestamp)
+              SELECT RANDOM_UUID(), dr.id, 'CREATED', NULL, 'PENDING', 'Initial data request submission', CURRENT_TIMESTAMP
+              FROM data_requests dr
+              WHERE dr.status = 'PENDING';
+        - sql:
+            sql: >
+              INSERT INTO audit_logs (id, data_request_id, action, old_status, new_status, reason, timestamp)
+              SELECT RANDOM_UUID(), dr.id, 'APPROVED', 'PENDING', 'APPROVED', 'Request meets compliance requirements', CURRENT_TIMESTAMP
+              FROM data_requests dr
+              WHERE dr.status = 'APPROVED';
+        - sql:
+            sql: >
+              INSERT INTO audit_logs (id, data_request_id, action, old_status, new_status, reason, timestamp)
+              SELECT RANDOM_UUID(), dr.id, 'REJECTED', 'PENDING', 'REJECTED', 'Insufficient legal basis for data access', CURRENT_TIMESTAMP
+              FROM data_requests dr
+              WHERE dr.status = 'REJECTED';
+
